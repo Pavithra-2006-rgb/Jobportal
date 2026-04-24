@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+
+<h2 id="welcomeText"></h2>
+<button onclick="window.location.href='profile.html'">
+    My Profile
+</button>
+<br><br>
+<button id="logoutBtn">Logout</button>
+
+<script>
+async function checkLogin(){
+    const res = await fetch("/session-status");
+    const data = await res.json();
+
+    if(!data.loggedIn){
+        window.location.href = "login.html";
+        return;
+    }
+
+    // Show user name
+    document.getElementById("welcomeText").innerText =
+        "Welcome, " + data.user.name;
+}
+
+checkLogin();
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await fetch("/logout", { method: "POST" });
+    window.location.href = "login.html";
+});
+</script>
+
+</body>
+</html>

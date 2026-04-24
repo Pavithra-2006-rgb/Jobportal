@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Job Portal</title>
+</head>
+<body>
+
+<h2>Login</h2>
+
+<form id="loginForm">
+    <input type="email" id="email" placeholder="Email" required><br><br>
+    <input type="password" id="password" placeholder="Password" required><br><br>
+    <button type="submit">Login</button>
+</form>
+
+<p id="message"></p>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email, password })
+    });
+
+    const message = await res.text();
+    alert(message);
+
+    if(message === "Login successful"){
+        const status = await fetch("/session-status");
+        const data = await status.json();
+
+        if(data.user.role === "employer"){
+            window.location.href = "employer-dashboard.html";
+        } else {
+            window.location.href = "jobseeker-dashboard.html";
+        }
+    }
+});
+</script>
+
+
+</body>
+</html>

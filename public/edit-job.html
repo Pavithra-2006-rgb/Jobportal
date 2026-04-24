@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Job</title>
+</head>
+<body>
+
+<h2>Edit Job</h2>
+
+<form id="editForm">
+    <label>Job Title:</label><br>
+    <input type="text" id="title" required><br><br>
+
+    <label>Description:</label><br>
+    <textarea id="description" required></textarea><br><br>
+
+    <label>Location:</label><br>
+    <input type="text" id="location" required><br><br>
+
+    <label>Status:</label><br>
+    <select id="status">
+        <option value="Open">Open</option>
+        <option value="Filled">Filled</option>
+    </select><br><br>
+
+    <button type="submit">Update Job</button>
+</form>
+
+<br>
+<button onclick="window.location.href='employer-dashboard.html'">Back</button>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const jobId = params.get("id");
+
+async function loadJob() {
+    const res = await fetch(`/job/${jobId}`);
+    const job = await res.json();
+
+    document.getElementById("title").value = job.title;
+    document.getElementById("description").value = job.description;
+    document.getElementById("location").value = job.location;
+    document.getElementById("status").value = job.status;
+}
+
+document.getElementById("editForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const title = document.getElementById("title").value;
+    const description = document.getElementById("description").value;
+    const location = document.getElementById("location").value;
+    const status = document.getElementById("status").value;
+
+    const res = await fetch(`/edit-job/${jobId}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ title, description, location, status })
+    });
+
+    alert(await res.text());
+    window.location.href = "employer-dashboard.html";
+});
+
+loadJob();
+</script>
+
+</body>
+</html>

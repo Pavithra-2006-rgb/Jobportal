@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile</title>
+</head>
+<body>
+
+<h2>My Profile</h2>
+
+<form id="profileForm">
+
+    <label>Name:</label><br>
+    <input type="text" id="name" required><br><br>
+
+    <label>Email:</label><br>
+    <input type="email" id="email" disabled><br><br>
+
+    <!-- Jobseeker Fields -->
+    <div id="jobseekerFields" style="display:none;">
+
+        <label>Skills:</label><br>
+        <input type="text" id="skills"><br><br>
+
+        <label>Experience:</label><br>
+        <input type="text" id="experience"><br><br>
+
+    </div>
+
+    <!-- Employer Fields -->
+    <div id="employerFields" style="display:none;">
+
+        <label>Company Name:</label><br>
+        <input type="text" id="company_name"><br><br>
+
+        <label>Contact Person:</label><br>
+        <input type="text" id="contact_person"><br><br>
+
+        <label>Company Description:</label><br>
+        <input type="text" id="company_description"><br><br>
+
+        <label>Website:</label><br>
+        <input type="text" id="website"><br><br>
+
+        <label>Location:</label><br>
+        <input type="text" id="location"><br><br>
+
+    </div>
+
+    <button type="submit">Update Profile</button>
+
+</form>
+
+<br>
+<button onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+
+<script>
+
+let currentRole = "";
+
+// Load Profile
+async function loadProfile() {
+
+    const res = await fetch("/profile");
+
+    if (res.status === 401) {
+        window.location.href = "login.html";
+        return;
+    }
+     
+
+
+    const data = await res.json();
+    const user = data.user;
+    console.log("ROLE:", user.role);
+
+    currentRole = user.role;
+
+    document.getElementById("name").value = user.name || "";
+    document.getElementById("email").value = user.email || "";
+
+    // Jobseeker
+    if (user.role && user.role.toLowerCase() === "jobseeker")
+ {
+
+        document.getElementById("jobseekerFields").style.display = "block";
+        document.getElementById("employerFields").style.display = "none";
+
+        document.getElementById("skills").value = user.skills || "";
+        document.getElementById("experience").value = user.experience || "";
+    }
+
+    // Employer
+    if (user.role && user.role.toLowerCase() === "employer")
+ {
+
+        document.getElementById("jobseekerFields").style.display = "none";
+        document.getElementById("employerFields").style.display = "block";
+
+        document.getElementById("company_name").value = user.company_name || "";
+        document.getElementById("contact_person").value = user.contact_person || "";
+        document.getElementById("company_description").value = user.company_description || "";
+        document.getElementById("website").value = user.website || "";
+        document.getElementById("location").value = user.location || "";
+    }
+}
+
+loadProfile();
+
+
+// Update Profile
+document.getElementById("profileForm").addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+
+    let bodyData = { name };
+
+    if (currentRole === "jobseeker") {
+        bodyData.skills = document.getElementById("skills").value || null;
+        bodyData.experience = document.getElementById("experience").value || null;
+    }
+
+    if (currentRole === "employer") {
+        bodyData.company_name = document.getElementById("company_name").value || null;
+        bodyData.contact_person = document.getElementById("contact_person").value || null;
+        bodyData.company_description = document.getElementById("company_description").value || null;
+        bodyData.website = document.getElementById("website").value || null;
+        bodyData.location = document.getElementById("location").value || null;
+    }
+
+    const res = await fetch("/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyData)
+    });
+
+    const message = await res.text();
+    alert(message);
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employer Dashboard</title>
+</head>
+<body>
+
+<h2>Employer Dashboard</h2>
+
+<button onclick="window.location.href='post-job.html'">Post New Job</button>
+<button onclick="window.location.href='profile.html'">My Profile</button>
+<button onclick="logout()">Logout</button>
+
+<h3>My Job Listings</h3>
+
+<div id="jobList"></div>
+
+<script>
+async function loadMyJobs() {
+    const res = await fetch("/my-jobs");
+
+    if (res.status === 401 || res.status === 403) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const jobs = await res.json();
+    const jobList = document.getElementById("jobList");
+    jobList.innerHTML = "";
+
+    if (jobs.length === 0) {
+        jobList.innerHTML = "<p>No jobs posted yet.</p>";
+        return;
+    }
+
+    jobs.forEach(job => {
+        jobList.innerHTML += `
+            <div style="border:1px solid #ccc; padding:10px; margin-bottom:10px;">
+                <h4>${job.title}</h4>
+                <p>${job.description}</p>
+                <p><b>Location:</b> ${job.location}</p>
+                <p><b>Status:</b> ${job.status}</p>
+                <button onclick="editJob(${job.id})">Edit</button>
+                <button onclick="deleteJob(${job.id})">Delete</button>
+                <button onclick="markFilled(${job.id})">Mark Filled</button>
+            </div>
+        `;
+    });
+}
+
+async function deleteJob(id){
+    const res = await fetch(`/delete-job/${id}`, { method: "DELETE" });
+    alert(await res.text());
+    loadMyJobs();
+}
+
+async function markFilled(id){
+    const res = await fetch(`/mark-filled/${id}`, { method: "PUT" });
+    alert(await res.text());
+    loadMyJobs();
+}
+
+function editJob(id){
+    window.location.href = `edit-job.html?id=${id}`;
+}
+
+async function logout(){
+    await fetch("/logout", { method: "POST" });
+    window.location.href = "login.html";
+}
+
+loadMyJobs();
+</script>
+
+</body>
+</html>

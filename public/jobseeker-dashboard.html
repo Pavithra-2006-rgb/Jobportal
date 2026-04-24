@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Jobseeker Dashboard</title>
+</head>
+<body>
+
+<h2>Available Jobs</h2>
+
+<div id="jobList"></div>
+
+<br>
+<button onclick="window.location.href='profile.html'">My Profile</button>
+<button onclick="window.location.href='dashboard.html'">Back</button>
+
+<script>
+async function loadJobs(){
+    const res = await fetch("/jobs");
+
+    if(res.status === 401){
+        window.location.href = "login.html";
+        return;
+    }
+
+    const jobs = await res.json();
+    const jobList = document.getElementById("jobList");
+
+    jobList.innerHTML = "";
+
+    jobs.forEach(job => {
+        jobList.innerHTML += `
+            <div style="border:1px solid black; padding:10px; margin:10px;">
+                <h3>${job.title}</h3>
+                <p><b>Company:</b> ${job.employer_name}</p>
+                <p><b>Location:</b> ${job.location}</p>
+                <p><b>Type:</b> ${job.job_type}</p>
+                <p>${job.description}</p>
+            </div>
+        `;
+    });
+}
+
+loadJobs();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Post Job</title>
+</head>
+<body>
+
+<h2>Post New Job</h2>
+
+<form id="jobForm">
+    <label>Job Title:</label><br>
+    <input type="text" id="title" required><br><br>
+
+    <label>Description:</label><br>
+    <textarea id="description" required></textarea><br><br>
+
+    <label>Requirements:</label><br>
+    <textarea id="requirements" required></textarea><br><br>
+
+    <label>Location:</label><br>
+    <input type="text" id="location" required><br><br>
+
+    <label>Job Type:</label><br>
+    <select id="job_type" required>
+        <option value="">Select</option>
+        <option value="Full-Time">Full-Time</option>
+        <option value="Part-Time">Part-Time</option>
+        <option value="Internship">Internship</option>
+    </select><br><br>
+
+    <label>Application Deadline:</label><br>
+    <input type="date" id="deadline" required><br><br>
+
+    <button type="submit">Post Job</button>
+</form>
+
+<br>
+<button onclick="window.location.href='employer-dashboard.html'">Back</button>
+
+<script>
+document.getElementById("jobForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+
+    const jobData = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        requirements: document.getElementById("requirements").value,
+        location: document.getElementById("location").value,
+        job_type: document.getElementById("job_type").value,
+        deadline: document.getElementById("deadline").value
+    };
+
+    const res = await fetch("/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(jobData)
+    });
+
+    const message = await res.text();
+    alert(message);
+
+    if(res.status === 200){
+        window.location.href = "employer-dashboard.html";
+    }
+});
+</script>
+
+</body>
+</html>
